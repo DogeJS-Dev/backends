@@ -1,0 +1,79 @@
+{
+  "data": {
+    "info": {
+      "block_count": 6483433,
+      "best_block_hash": "7a2834c358f118e14f556a324fdb4988e0bc1b9726c3e69f611d6f36daad7639",
+      "hashrate": "2551748132298922",
+      "mempool": {
+        "mempool_txs": 67,
+        "mempool_size": 15625,
+        "updated_at": 1796318008,
+        "blocks": [
+          {
+            "block_num": 1,
+            "median_fee_rate": 2000.0,
+            "min_fee_rate": 100.0,
+            "max_fee_rate": 202667.0,
+            "num_txs": 67,
+            "size": 15625,
+            "min_fee_rate_possible": 100.0
+          },
+          {
+            "block_num": 2,
+            "median_fee_rate": 0.0,
+            "min_fee_rate": 0.0,
+            "max_fee_rate": 0.0,
+            "num_txs": 0,
+            "size": 0,
+            "min_fee_rate_possible": 100.0
+          },
+          {
+            "block_num": 3,
+            "median_fee_rate": 0.0,
+            "min_fee_rate": 0.0,
+            "max_fee_rate": 0.0,
+            "num_txs": 0,
+            "size": 0,
+            "min_fee_rate_possible": 100.0
+          },
+          {
+            "block_num": 4,
+            "median_fee_rate": 0.0,
+            "min_fee_rate": 0.0,
+            "max_fee_rate": 0.0,
+            "num_txs": 0,
+            "size": 0,
+            "min_fee_rate_possible": 100.0
+          },
+          {
+            "block_num": 5,
+            "median_fee_rate": 0.0,
+            "min_fee_rate": 0.0,
+            "max_fee_rate": 0.0,
+            "num_txs": 0,
+            "size": 0,
+            "min_fee_rate_possible": 100.0
+          },
+          {
+            "block_num": 6,
+            "median_fee_rate": 0.0,
+            "min_fee_rate": 0.0,
+            "max_fee_rate": 0.0,
+            "num_txs": 0,
+            "size": 0,
+            "min_fee_rate_possible": 100.0
+          }
+        ],
+        "quote_targets": {
+          "fast": 6030380.0,
+          "normal": 5000000.0,
+          "slow": 200000.0
+        },
+        "loading": false
+      }
+    },
+    "network": "DOGE",
+    "price_usd": 0.05598563
+  },
+  "status": "success"
+}

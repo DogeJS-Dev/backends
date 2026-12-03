@@ -1,0 +1,6 @@
+{
+  "status": "fail",
+  "data": {
+    "error_message": "This endpoint needs an API key: send it as the API-KEY header."
+  }
+}

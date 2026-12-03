@@ -29,13 +29,15 @@ describe('construction and the bring-your-own-endpoint rule', () => {
     await b.getTipHeight();
     expect(f.calls[0]!.url).toBe('https://h.example/api/v1/blocks/tip/height');
   });
-  // 0.3.0 (deliberate change): the two named free-service clients may name their own service's URL, and
-  // only there. Every generic client (Esplora, Core, Fallback, watchers) still has no default endpoint.
+  // 0.3.0 (deliberate change): the named free-service clients may name their own service's URL, and
+  // only there (0.4.0: also SoChain and Dogechain.com). Every generic client (Esplora, Core, Fallback, watchers) still has no default endpoint.
   it('src contains no hardcoded third-party URL outside the named public-service clients', () => {
     const dir = new URL('../src/', import.meta.url);
     const named: Record<string, RegExp> = {
       'blockcypher.ts': /^https:\/\/api\.blockcypher\.com\/v1\/doge\/main(\/txs\/)?$/,
       'blockchair.ts': /^https:\/\/api\.blockchair\.com\/dogecoin$/,
+      'sochain.ts': /^https:\/\/sochain\.com\/api\/v3$/,
+      'dogechain.ts': /^https:\/\/dogechain\.com\/api\/v3$/,
     };
     for (const file of readdirSync(dir)) {
       const text = readFileSync(new URL(file, dir), 'utf8');

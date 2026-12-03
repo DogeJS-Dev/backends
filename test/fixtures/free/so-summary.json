@@ -1,0 +1,19 @@
+{
+  "status": "success",
+  "data": {
+    "txs_sent": 0,
+    "txs_received": 1,
+    "txs_total": 1,
+    "confirmed_balance": "1.00000000",
+    "unconfirmed_balance": "0.00000000",
+    "confirmed_received": "1.00000000",
+    "first_active": {
+      "height": 6482432,
+      "time": 1796253797
+    },
+    "last_active": {
+      "height": 6482432,
+      "time": 1796253797
+    }
+  }
+}

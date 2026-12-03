@@ -21,7 +21,7 @@ Read Dogecoin balances, transactions and fees from servers you choose, cross-che
 Watch a simulated payment arrive, compare three servers and check your own server: <https://dogejs.com/backends/>
 
 ```sh
-npm install github:DogeJS-Dev/backends#v0.3.0
+npm install github:DogeJS-Dev/backends#v0.4.0
 ```
 
 ## Screenshots
@@ -37,7 +37,7 @@ npm install github:DogeJS-Dev/backends#v0.3.0
 Nothing is on npm yet, so install straight from this repository (it needs a public repository, or a GitHub login that can read it). The `prepare` script builds `dist` as part of the install.
 
 ```sh
-npm install github:DogeJS-Dev/backends#v0.3.0
+npm install github:DogeJS-Dev/backends#v0.4.0
 ```
 
 Once the package is on npm this becomes `npm install @dogejs/backends`. There is no default server for the Esplora, Core and fallback clients: each needs the address of an indexer or node that you run or trust. This example starts a tiny stand-in indexer so that it runs offline:
@@ -84,7 +84,7 @@ The full reference is in [docs/REFERENCE.md](docs/REFERENCE.md).
 
 ## Status
 
-Version 0.3.0. It is not published to npm yet, so you install it from git. It has had no external security review. The Esplora and Core clients were written from the electrs-doge and Dogecoin Core sources and tested against mocked servers; they have never been run against a real server or a real Dogecoin node. The free public-service clients (BlockCypher and Blockchair) follow responses captured from the real services, read endpoints only. That service is free and public, not run by DogeJS, and limited: a successful broadcast through BlockCypher has never been made, and its free limits were taken from its documentation.
+Version 0.4.0. It is not published to npm yet, so you install it from git. It has had no external security review. The Esplora and Core clients were written from the electrs-doge and Dogecoin Core sources and tested against mocked servers; they have never been run against a real server or a real Dogecoin node. The free public-service clients (BlockCypher and Blockchair) follow responses captured from the real services, read endpoints only. That service is free and public, not run by DogeJS, and limited: a successful broadcast through BlockCypher has never been made, and its free limits were taken from its documentation.
 
 ## Contributing
 

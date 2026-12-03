@@ -1,7 +1,7 @@
 {
   "name": "@dogejs/backends",
-  "version": "0.3.0",
-  "description": "Bring-your-own-endpoint Dogecoin chain data clients: Esplora (electrs-doge), Dogecoin Core JSON-RPC, a fallback/agreement wrapper, network detection, address/transaction watchers, and keyless clients for the free BlockCypher and Blockchair services with a client-side request budget, with a slim /lite entry. Zero dependencies, static-only.",
+  "version": "0.4.0",
+  "description": "Bring-your-own-endpoint Dogecoin chain data clients: Esplora (electrs-doge), Dogecoin Core JSON-RPC, a fallback/agreement wrapper, network detection, address/transaction watchers, and keyless clients for the free SoChain, Dogechain.com, BlockCypher and Blockchair services, pooled with automatic fall-back and a client-side request budget, with a slim /lite entry. Zero dependencies, static-only.",
   "keywords": [
     "dogecoin",
     "doge",

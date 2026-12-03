@@ -10,8 +10,8 @@ const built = existsSync(new URL('dist/lite.mjs', root));
 const pkg = JSON.parse(readFileSync(new URL('package.json', root), 'utf8'));
 
 describe('package.json', () => {
-  it('is 0.3.0 with no runtime dependencies and per-module subpath exports', () => {
-    expect(pkg.version).toBe('0.3.0');
+  it('is 0.4.0 with no runtime dependencies and per-module subpath exports', () => {
+    expect(pkg.version).toBe('0.4.0');
     expect(pkg.dependencies).toBeUndefined();
     expect(pkg.peerDependencies).toBeUndefined();
     expect(Object.keys(pkg.exports).sort()).toEqual(['.', './core-rpc', './esplora', './fallback', './lite', './package.json', './public', './watch']);
@@ -41,6 +41,7 @@ describe.skipIf(!built)('built dist', () => {
     expect(await d('core-rpc')).toMatchObject({ CoreRpcBackend: expect.any(Function) });
     expect(await d('fallback')).toMatchObject({ FallbackBackend: expect.any(Function) });
     expect(await d('watch')).toMatchObject({ watchAddress: expect.any(Function), watchTransaction: expect.any(Function), AddressWatcher: expect.any(Function) });
+    expect(await d('public')).toMatchObject({ PublicServiceBackend: expect.any(Function), SoChainBackend: expect.any(Function), DogechainBackend: expect.any(Function), BlockCypherBackend: expect.any(Function), BlockchairBackend: expect.any(Function) });
     const lite = await d('lite');
     expect(Object.keys(lite).sort()).toEqual(['AddressWatcher', 'BackendError', 'EsploraLiteBackend', 'WatchEvent', 'assertNetwork', 'isBackendError', 'watchAddress']);
   });

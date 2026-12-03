@@ -6,6 +6,8 @@ export interface HttpResult {
   status: number;
   ok: boolean;
   text: string;
+  /** Response headers a page may read (CORS-exposed ones only in a browser). Absent for hand-made results. */
+  headers?: { get(name: string): string | null };
 }
 
 export interface RequestLimits {
@@ -89,7 +91,7 @@ export async function httpRequest(
       if (text.length > limits.maxBytes) {
         throw new BackendError('BAD_RESPONSE', `${what}: response larger than the ${limits.maxBytes} byte limit.`);
       }
-      return { status: response.status, ok: response.ok, text };
+      return { status: response.status, ok: response.ok, text, ...(response.headers && typeof response.headers.get === 'function' ? { headers: response.headers } : {}) };
     })();
     work.catch(() => undefined);
     return await Promise.race([work, abortPromise]);

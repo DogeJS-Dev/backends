@@ -1,0 +1,15 @@
+{
+  "status": "success",
+  "data": {
+    "network": "DOGE",
+    "hash": "85939f3ec3636bf3c6543f93d742bdc8e730dbbe56b53f8b9c4b29553c365c29",
+    "status": "mined",
+    "block_height": 6482432,
+    "confirmations": 1002,
+    "replaced_by": null,
+    "replaced_by_status": null,
+    "replaced_by_height": null,
+    "replaced_ancestor": null,
+    "removed_at": null
+  }
+}

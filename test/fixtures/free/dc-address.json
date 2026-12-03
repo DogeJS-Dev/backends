@@ -1,0 +1,30 @@
+{
+  "data": {
+    "address": "DJKZYfqwvE3dsZiYUpXU1KSy49mNhbPSPL",
+    "label": null,
+    "page": 1,
+    "summary": {
+      "txs_sent": 0,
+      "txs_received": 1,
+      "txs_total": 1,
+      "confirmed_balance": "1.00000000",
+      "unconfirmed_balance": "0.00000000",
+      "confirmed_received": "1.00000000"
+    },
+    "transactions": [
+      {
+        "hash": "85939f3ec3636bf3c6543f93d742bdc8e730dbbe56b53f8b9c4b29553c365c29",
+        "value_sent": "0.00000000",
+        "value_received": "1.00000000",
+        "balance_change": "1.00000000",
+        "time": 1796253797,
+        "block": 6482432,
+        "price": {
+          "value": "0.05809000",
+          "currency": "USD"
+        }
+      }
+    ]
+  },
+  "status": "success"
+}

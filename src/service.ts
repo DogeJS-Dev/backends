@@ -26,6 +26,13 @@ export interface PublicServiceClientOptions {
   now?: () => number;
 }
 
+/** Seconds of a readable `Retry-After` header (delta-seconds form only), or undefined. */
+export function retryAfterSeconds(r: HttpResult): number | undefined {
+  const v = r.headers?.get('retry-after');
+  if (v === null || v === undefined || !/^\s*\d{1,6}\s*$/.test(v)) return undefined;
+  return Number(v);
+}
+
 interface Entry {
   at: number;
   ttl: number;
@@ -48,6 +55,8 @@ export class ServiceClient {
   private readonly cacheMs: number;
   private readonly now: () => number;
   private readonly cache = new Map<string, Entry>();
+  /** Called with every HTTP answer before it is judged (a service client reads its limit headers here). */
+  observe: ((r: HttpResult) => void) | undefined;
   /** Requests actually sent (not answered from the cache). For tests and the "requests used" display. */
   sent = 0;
 
@@ -127,8 +136,11 @@ export class ServiceClient {
       ...(body !== undefined ? { body } : {}),
     };
     const r = await httpRequest(this.fetchImpl, this.base + path, init, { timeoutMs: this.timeoutMs, maxBytes: this.maxBytes, signal }, `${this.name} ${what}`);
+    this.observe?.(r);
     if (r.status === 429) {
-      const until = this.budget.pause();
+      // A Retry-After the page can read (SoChain and Dogechain expose it) says exactly when; otherwise 5 minutes, doubling.
+      const ra = retryAfterSeconds(r);
+      const until = ra !== undefined ? this.budget.pauseUntil(this.now() + Math.max(1, ra) * 1000) : this.budget.pause();
       throw new BackendError('RATE_LIMITED', `${this.name}: the service says too many requests (HTTP 429). Paused until ${new Date(until).toISOString()}.`, { status: 429, retryAt: until });
     }
     this.budget.ok();

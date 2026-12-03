@@ -66,32 +66,38 @@ estimates, network detection). `watchAddress` and `watchTransaction` build on it
 - `watchAddress`: Starts watching an address.
 - `watchTransaction`: Starts watching one transaction.
 
-**Classes** (13)
+**Classes** (15)
 
 - `AddressWatcher`: Polls `backend.getAddressTransactions` and emits events.
 - `BackendError`: Error thrown by every backend.
 - `BlockchairBackend`: A second, independent free service with only two uses here: the chain tip (to cross-check BlockCypher's) and raw transactions (hash-checked, so a copy that comes from an indexer other than the one that listed your coins).
 - `BlockCypherBackend`: ChainBackend for the free BlockCypher Dogecoin API (mainnet only; BlockCypher has no Dogecoin test network).
 - `CoreRpcBackend`: ChainBackend over Dogecoin Core's JSON-RPC.
+- `DogechainBackend`: A read-only free service: chain tip, address balance, address history and transaction status.
 - `EsploraBackend`: ChainBackend for an Esplora-compatible REST API (electrs-doge).
 - `EsploraLiteBackend`: The small Esplora client: only tip height, address history, single transactions and the network check.
 - `FallbackBackend`: Wraps several backends.
-- `PublicServiceBackend`: The free public service as one ChainBackend: BlockCypher serves everything (balances, unspent outputs, history, transactions, broadcast); Blockchair, a second independent service, is used to.
+- `PublicServiceBackend`: The free public services as one ChainBackend, with automatic fall-back:
 - `RawNumber`: A JSON number kept as its exact source text.
 - `RequestBudget`: Counts this device's requests to a free public service so it never goes over the published allowance.
+- `SoChainBackend`: ChainBackend for SoChain's free keyless API, main or test network.
 - `TransactionWatcher`: Follows one transaction you sent until it has enough confirmations.
 - `WatchEvent`: The event object a watcher emits (a DOM `Event`); the payload is in `detail`.
 
-**Constants** (6)
+**Constants** (10)
 
 - `BLOCKCHAIR_DOGECOIN_URL`: The public Blockchair Dogecoin (mainnet) API.
 - `BLOCKCHAIR_FREE_LIMITS`: Blockchair's documented keyless allowance (about 30 per minute and 1,440 per day per IP; not verified by DogeJS).
 - `BLOCKCYPHER_FREE_LIMITS`: BlockCypher's published free allowance (pricing page, per IP): 3 per second, 100 per hour, 1000 per day.
 - `BLOCKCYPHER_MAINNET_URL`: The public BlockCypher Dogecoin mainnet API.
+- `DOGECHAIN_FREE_LIMITS`: Dogechain.com's published keyless allowance (its OpenAPI description): 120 a minute per client address, bursts of 30.
+- `DOGECHAIN_URL`: The Dogechain.com v3 API root.
 - `GENESIS_HASHES`: Genesis block hash of each network, in the order `getblockhash 0` and Esplora's `/block-height/0` print it.
 - `RECOMMENDED_FEE_KOINU_PER_KB`: Dogecoin Core's recommended fee rate: RECOMMENDED_MIN_TX_FEE = COIN / 100 per 1000 bytes (src/policy/policy.h:23).
+- `SOCHAIN_FREE_LIMITS`: SoChain's keyless allowance (sochain.com/docs/limits, checked 2026-12-03): 2,500 lookups a day per IP, resetting at 00:00 UTC; more at once than it serves in parallel answers 429 with `Retry-After: 1`.
+- `SOCHAIN_URL`: The SoChain v3 API root.
 
-**Types** (55)
+**Types** (63)
 
 - `AddressBalance`: Balance of one address as BlockCypher reports it (koinu; exact for any size).
 - `AddressTransactionsOptions`: Options for `getAddressTransactions`: how many transactions to return.
@@ -112,9 +118,11 @@ estimates, network detection). `watchAddress` and `watchTransaction` build on it
 - `ConfirmationDetail`: Payload of the address watcher's `confirmation` event: the payment and its current confirmation count (amount in koinu).
 - `ConfirmedDetail`: Payload of the address watcher's `confirmed` event: the payments that satisfied the requirement and their total in koinu.
 - `CoreRpcOptions`: Settings of a CoreRpcBackend.
-- `CrossCheck`: Last comparison of the two services' chain tips.
+- `CrossCheck`: Last comparison of two services' chain tips.
+- `CrossCheckTip`: One chain tip in a cross-check, and who said it.
 - `DetectedDetail`: Payload of the address watcher's `detected` event: a new payment (amount in koinu) and the running total.
 - `DisagreementGroup`: Which backends gave which answer when a FallbackBackend could not reach agreement.
+- `DogechainOptions`: Settings of a DogechainBackend.
 - `DogeNetwork`: The Dogecoin networks this package can tell apart.
 - `ErrorDetail`: Payload of a watcher's `error` event: the error, how many polls in a row failed and the delay before the next try.
 - `EsploraOptions`: Settings of an {@link EsploraBackend } or EsploraLiteBackend.
@@ -124,12 +132,18 @@ estimates, network detection). `watchAddress` and `watchTransaction` build on it
 - `JsonValue`: A parsed JSON value.
 - `NetworkReporter`: Anything that can report its network (every ChainBackend in this package that implements `getNetwork`).
 - `PollDetail`: Detail of the `poll` event, emitted after EVERY successful poll (also when nothing changed).
+- `PublicPoolStatus`: Snapshot of the free services: each one's state, who answered last, and whether sending is possible.
 - `PublicServiceClientOptions`: Settings shared by the free public-service clients ({@link BlockCypherBackend }, {@link BlockchairBackend }).
+- `PublicServiceId`: The free services a PublicServiceBackend can use.
 - `PublicServiceOptions`: Settings of a PublicServiceBackend.
+- `PublicServiceStatus`: What a page can show about one free service.
 - `ReorgedDetail`: Payload of the address watcher's `reorged` event: a payment that was lost or moved, why, and its confirmations before and after.
 - `ReorgReason`: Why a watcher reports a reorg: the transaction `disappeared`, went back to `unconfirmed`, or its block changed (`block-changed`).
 - `RequestBudgetOptions`: Settings of a RequestBudget.
 - `RequestOptions`: Chain data types shared by all backends.
+- `ServiceLimit`: What SoChain's own rate-limit headers said last (they count every DogeJS page on this IP address).
+- `SoChainBalance`: Balance of one address as SoChain reports it (koinu).
+- `SoChainOptions`: Settings of a SoChainBackend.
 - `Transaction`: A transaction as a backend reports it: txid, inputs, outputs (amounts in koinu), status and, when known, the fee.
 - `TransactionWatchSource`: What the transaction watcher needs.
 - `TxConfirmationDetail`: Payload of the transaction watcher's `confirmation` event.
@@ -197,31 +211,78 @@ Added in 0.2.0, and what each one does NOT prove:
 - **History agreement** (opt-in) stops ONE server from hiding or altering a transaction. It does not help when
   the servers share an upstream or collude.
 
-## Free public services (0.3.0)
+## Free public services (0.4.0: a pool with automatic fall-back)
 
-Two free services answer a web page directly, without a key: verified on 2026-11-28 from a browser on
-https://dogejs.com (CORS works). DogeJS does not run them and cannot promise they keep working.
+Four free services answer a web page directly, without a key (CORS `*`): verified from a browser on
+2026-11-28 (BlockCypher, Blockchair) and 2026-12-03 (SoChain, Dogechain.com). DogeJS does not run them and
+cannot promise they keep working.
 
 | Service | Used for | Free limits (per IP) |
 | --- | --- | --- |
-| BlockCypher `https://api.blockcypher.com/v1/doge/main` (mainnet only: there is no Dogecoin test network) | tip, network name, balances, unspent outputs with scripts, history, transactions with raw hex, broadcast | 3 per second, 100 per hour, 1000 per day (published; HTTP 429 above them) |
-| Blockchair `https://api.blockchair.com/dogecoin` | the chain tip (cross-check) and raw transactions | about 30 per minute and 1,440 per day (their documentation; not verified) |
+| SoChain `https://sochain.com/api/v3` (network codes `DOGE` and `DOGETEST`) | tip, balances, unspent outputs (each with its whole previous transaction), history, transactions; mainnet and testnet. No broadcast | 2,500 a day, reset at 00:00 UTC; its `X-RateLimit-*` and `Retry-After` headers are readable and are used |
+| Dogechain.com `https://dogechain.com/api/v3` (mainnet) | tip, balances, history, transaction status. No unspent outputs, scripts, raw transactions or broadcast | 120 a minute, bursts of 30; 429 with a readable `Retry-After` |
+| BlockCypher `https://api.blockcypher.com/v1/doge/main` (mainnet only) | everything, and the only one that can **send** | 3 per second, 100 per hour, 1000 per day (published). Its over-limit answers carry no CORS headers: a page sees a network failure |
+| Blockchair `https://api.blockchair.com/dogecoin` | the chain tip (cross-check) and independent raw transactions | about 30 per minute and 1,440 per day (their documentation); refusals (402, 429, 430 "temporarily blacklisted") pause it for 15 minutes |
 
-<!-- docs:skip contacts the real BlockCypher and Blockchair services -->
+<!-- docs:skip contacts the real services -->
 ```ts
 import { PublicServiceBackend, assertNetwork } from '@dogejs/backends/public';
 
-const store = { get: () => localStorage.getItem('budget'), set: (v: string) => localStorage.setItem('budget', v) };
-const free = new PublicServiceBackend({ blockcypher: { budgetStore: store } });
-await assertNetwork(free, 'mainnet');             // BlockCypher's chain name + the tip compared with Blockchair
-await free.getAddressBalance(address);            // exact bigint koinu, above 2^53 too
-await free.getAddressUtxos(address);              // every script checked against the address
-await free.getAddressTransactions(address);       // 50 per request, each one hash-checked
-await free.crossFetchRawTransaction(txid);        // from Blockchair when it can be asked
-await free.broadcastTransaction(signedHex);       // BlockCypher; the answer must name the txid computed here
-free.budget().blockcypher.windows;                // [{ label: 'hour', remaining: 93, max: 100, ... }, ...]
+const store = (k: string) => ({ get: () => localStorage.getItem(k), set: (v: string) => localStorage.setItem(k, v) });
+const free = new PublicServiceBackend({
+  sochain: { budgetStore: store('so') },        // opt-in (0.4.0): without it this is the 0.3 pool
+  dogechain: { budgetStore: store('dc') },      // opt-in
+  blockcypher: { budgetStore: store('bc') },
+  blockchair: { budgetStore: store('bch') },
+});
+await assertNetwork(free, 'mainnet');             // the tip compared between two services
+await free.getAddressUtxos(address);              // SoChain, else BlockCypher; every script and previous transaction checked
+await free.getAddressTransactions(address);       // SoChain, else Dogechain, else BlockCypher
+await free.broadcastTransaction(signedHex);       // BlockCypher; paused or not answering: RATE_LIMITED, nothing sent
+free.status();                                    // { services: [{ name: 'SoChain', state: 'ok', remaining: 2480, limit: 2500, per: 'day' }, ...], sending: { available: true } }
+
+const practice = new PublicServiceBackend({ network: 'testnet' }); // SoChain DOGETEST only; sending: UNSUPPORTED
 ```
 
+How the pool decides:
+
+- **Reads** go to the first service in a preference order that is configured, offers the call, and is neither
+  paused (over its allowance) nor down: unspent outputs and raw data SoChain, then BlockCypher (raw data: Blockchair
+  in between); balances, history and transaction status SoChain, then Dogechain, then BlockCypher. One definite
+  answer, "not found" included, is the answer: nothing is asked twice. A failure moves on to the next service and
+  the failing one is skipped for 60 s, doubling up to 15 minutes; when every one has failed, the one due first is
+  tried again. Bad input (a `TypeError`) and a disagreement are never retried elsewhere.
+- **Sending** goes through BlockCypher only. When it is paused, or not answering from this connection, the call
+  fails with `RATE_LIMITED`, `retryAt` and `service: 'BlockCypher'` ("Sending is paused until 10:00. Your payment was
+  not sent."). The txid BlockCypher returns must equal the txid of the bytes sent. On testnet: `UNSUPPORTED`.
+- **BlockCypher's unreadable refusals**: a network failure from BlockCypher while this device's count says requests
+  remain is reported as `RATE_LIMITED` ("BlockCypher is not answering from this connection (its hourly limit may be
+  used up by other pages)") and pauses it, instead of as a connection or CORS problem.
+- **Tip cross-check**: every 2 minutes in use (10 when BlockCypher has to be the second service), the first service's
+  tip is compared with a second one, another operator first (SoChain and Dogechain are both Block.io): Blockchair,
+  then the other Block.io service, then BlockCypher. The same height with another hash, or heights more than 3
+  apart, is `BAD_RESPONSE` with `disagreement` (the usual "servers disagree"). With only one service reachable,
+  `lastCrossCheck.agree` is `undefined`.
+- **`status()`**: for each service `{ id, name, state: 'ok' | 'paused' | 'down' | 'unused', retryAt?, remaining?,
+  limit?, per?, roles }`, plus `lastRead`, `lastTip`, `sending: { available, retryAt? }` and the last cross-check:
+  enough for one calm status line. Errors that no service could answer carry `service: 'all'`.
+- **Compatibility**: SoChain and Dogechain are used only when passed (`sochain: true` or options, `dogechain: true`
+  or options), so 0.3 callers keep contacting only the hosts their pages allow. Without them the pool behaves as in
+  0.3, except that BlockCypher's network failures now read as the pause above.
+
+- **`SoChainBackend`** (`network: 'mainnet' | 'testnet'`): `getTip` (`/network_info`), `getBalance`, `getAddressBalance`
+  (`/address_summary`: confirmed totals only), `getAddressUtxos` (`/unspent_outputs`, ten a page, every page; each
+  output's `tx_hex` must hash to its txid and contain that output, and is kept so `getRawTransaction` for it costs no
+  request; with nothing pending the outputs must add up to the balance), `getAddressTransactions` (`/transactions`
+  for the ids, then `/transaction` once per transaction not yet seen), `getTransaction`/`getRawTransaction`
+  (`/transaction`: the JSON is serialized back to bytes here, which must hash to the txid). No broadcast, no fee
+  estimate (`UNSUPPORTED`). `serverLimit` holds the service's own `X-RateLimit-*` count; a remaining count of 0
+  pauses it until the reset.
+- **`DogechainBackend`** (mainnet): `getTip` (`/network`), `getAddressBalance` and `getAddressTransactions`
+  (`/address/{a}?page=N`, then `/tx/{txid}` per new transaction), `getTransaction`, `getFeeEstimates` (`/fees`,
+  its suggested rate for about 3 blocks). It sends no scripts or raw bytes: outputs carry its claimed address and
+  value without `scriptPubKeyHex`, inputs their outpoint and claimed `prevout`. Use it for status and listings;
+  check anything you spend against raw transactions from elsewhere.
 - **`BlockCypherBackend`** implements `ChainBackend` (capabilities: everything but `getUtxo`). Shapes used, as
   captured: `GET /`, `GET /addrs/:a/balance`, `GET /addrs/:a?unspentOnly=true&includeScript=true` (paged with
   `before`), `GET /txs/:hash?includeHex=true`, `POST /txs/push`. Documented by BlockCypher but **not exercised live**:
@@ -249,7 +310,8 @@ free.budget().blockcypher.windows;                // [{ label: 'hour', remaining
 
 ### What you are trusting
 
-What is checked here, so a lying or broken service cannot get it past you:
+What is checked here, so a lying or broken service cannot get it past you (BlockCypher; SoChain the same way,
+from its `tx_hex` and from transactions rebuilt from its JSON):
 
 - the address is checked (Base58Check, mainnet version byte from chainparams.cpp:167-168) before any request, and
   every answer must name exactly the address asked for;
@@ -271,7 +333,8 @@ What you still trust BlockCypher for (and Blockchair only as a second opinion):
   transaction is evidence, not proof;
 - the network: BlockCypher's answer names its chain ("DOGE.main"); no genesis-hash route was available in the
   verified shapes. The tip comparison with Blockchair catches a different chain at the same height;
-- privacy: both services see your IP address and every address you look up.
+- privacy: every service asked sees your IP address and every address you look up.
+- Dogechain's outputs and inputs (it sends no scripts or bytes); SoChain's and Dogechain's balance totals.
 
 ## Import paths and bundle size
 

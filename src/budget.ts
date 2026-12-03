@@ -53,6 +53,22 @@ export const BLOCKCHAIR_FREE_LIMITS: readonly BudgetWindow[] = [
   { ms: 86_400_000, max: 1440, label: 'day' },
 ];
 
+/**
+ * SoChain's keyless allowance (sochain.com/docs/limits, checked 2026-12-03): 2,500 lookups a day per IP,
+ * resetting at 00:00 UTC; more at once than it serves in parallel answers 429 with `Retry-After: 1`. The
+ * per-second window here only spreads bursts; the service's own `X-RateLimit-*` headers are read too.
+ */
+export const SOCHAIN_FREE_LIMITS: readonly BudgetWindow[] = [
+  { ms: 1000, max: 4, label: 'second' },
+  { ms: 86_400_000, max: 2500, label: 'day' },
+];
+
+/** Dogechain.com's published keyless allowance (its OpenAPI description): 120 a minute per client address, bursts of 30. */
+export const DOGECHAIN_FREE_LIMITS: readonly BudgetWindow[] = [
+  { ms: 1000, max: 3, label: 'second' },
+  { ms: 60_000, max: 100, label: 'minute' },
+];
+
 /** Settings of a {@link RequestBudget}. */
 export interface RequestBudgetOptions {
   /** The limits. Default: {@link BLOCKCYPHER_FREE_LIMITS}. */
@@ -230,6 +246,21 @@ export class RequestBudget {
     const now = this.now();
     this.pauseMs = this.pauseMs > 0 ? Math.min(this.pauseMs * 2, MAX_PAUSE_MS) : FIRST_PAUSE_MS;
     this.pausedUntil = now + this.pauseMs;
+    this.save();
+    return this.pausedUntil;
+  }
+
+  /**
+   * The service said when to come back (a readable `Retry-After`, or its own limit headers): no request
+   * before `at` (unix ms; at most an hour ahead here, a day for a daily limit). Later than any pause already
+   * set wins. Returns the end of the pause.
+   */
+  pauseUntil(at: number, maxMs = 86_400_000): number {
+    this.load();
+    const now = this.now();
+    if (!Number.isFinite(at)) return this.pausedUntil;
+    const until = Math.min(Math.max(at, now), now + maxMs);
+    if (until > this.pausedUntil) this.pausedUntil = until;
     this.save();
     return this.pausedUntil;
   }

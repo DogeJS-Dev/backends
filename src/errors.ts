@@ -42,6 +42,11 @@ export interface BackendErrorDetails {
   disagreement?: readonly DisagreementGroup[];
   /** RATE_LIMITED: unix time (ms) when the next request fits the budget. */
   retryAt?: number;
+  /**
+   * PublicServiceBackend only: which free service the error is about ("SoChain", "BlockCypher", ...), or
+   * "all" when none of the free services could answer. Lets an app word it plainly instead of as a CORS problem.
+   */
+  service?: string;
 }
 
 const BRAND: unique symbol = Symbol.for('@dogejs/backends.BackendError');
@@ -63,6 +68,8 @@ export class BackendError extends Error {
   readonly disagreement: readonly DisagreementGroup[] | undefined;
   /** RATE_LIMITED only: unix time (ms) when the next request fits the budget. */
   readonly retryAt: number | undefined;
+  /** PublicServiceBackend only: the free service the error is about, or "all". */
+  readonly service: string | undefined;
 
   /**
    * `instanceof BackendError` also works across the separately bundled entry points
@@ -84,6 +91,7 @@ export class BackendError extends Error {
     this.actualNetwork = details.actualNetwork;
     this.disagreement = details.disagreement;
     this.retryAt = details.retryAt;
+    this.service = details.service;
   }
 }
 

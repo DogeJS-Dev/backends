@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.4.0
+
+New, backward compatible (new optional fields and options; one behaviour change, marked).
+
+- **`SoChainBackend`** (SoChain v3, mainnet `DOGE` and testnet `DOGETEST`, keyless, 2,500 a day per IP), built and tested from responses captured on 2026-12-03: tip (`/network_info`), balance, address summary, unspent outputs (every page of ten; each output's `tx_hex` must hash to its txid and hold that output; the hex is kept so the previous transaction costs no request; with nothing pending the outputs must add up to the balance), history (`/transactions` for the ids, then each transaction once), transactions (the JSON is serialized back to raw bytes, which must hash to the txid; outputs and outpoints are read from them). Reads the service's `X-RateLimit-*` headers (`serverLimit`; remaining 0 pauses until the reset). No broadcast and no fee estimate (`UNSUPPORTED`).
+- **`DogechainBackend`** (Dogechain.com v3, mainnet, read-only): tip, address balance, paged history, transaction status, fee estimate (`/fees`). Its outputs and inputs are the service's claim (no scripts, no bytes); unspent outputs, raw transactions and broadcast are `UNSUPPORTED`.
+- **`PublicServiceBackend` is a pool** with automatic fall-back (same class, same methods; new options `network`, `sochain`, `dogechain`, `order`, `crossCheckBlockCypherMs`, `backoffMs`, `maxBackoffMs`): reads in a preference order (unspent outputs and raw data SoChain, BlockCypher; balances, history and transactions SoChain, Dogechain, BlockCypher), skipping a paused, down or unsupported service; a failing service is skipped 60 s, doubling up to 15 minutes. Sending through BlockCypher only: when it is paused or not answering, `RATE_LIMITED` with `retryAt` ("Sending is paused until HH:MM. Your payment was not sent."). The tip is cross-checked between two services, another operator first, with the 0.3 disagreement rules. `network: 'testnet'` uses SoChain `DOGETEST` only (sending `UNSUPPORTED`). New `status()` (each service's state, allowance, who answered last, whether sending is possible), `sent()`, `canAfford(n)`, `whenFits(n)`. SoChain and Dogechain are opt-in, so 0.3 callers keep contacting only BlockCypher and Blockchair.
+- **Behaviour change:** a network failure from BlockCypher while this device's count says requests remain (its over-limit answers carry no CORS headers) is now `RATE_LIMITED` ("BlockCypher is not answering from this connection ...") and pauses it with the same backoff, instead of `NETWORK`.
+- Blockchair's refusals (HTTP 402, 429, 430) pause it for 15 minutes inside the pool; they are never an error of the call.
+- `BackendError.service` (new optional field): which free service an error is about, or `'all'`.
+- `HttpResult.headers`; a readable `Retry-After` on HTTP 429 sets the pause exactly (`RequestBudget.pauseUntil(at)`). New `SOCHAIN_FREE_LIMITS`, `DOGECHAIN_FREE_LIMITS`.
+- Tests: 534 -> 564 (30 new in `test/free-pool.test.ts`, on the captured fixtures in `test/fixtures/free/`: parsers, a tampered `tx_hex`, outputs that differ from their own transaction, a rebuilt transaction that does not hash, paging, the rate-limit headers and Retry-After, the pool order, fall-through on pause, failure and unsupported calls, backoff, broadcast rules, cross-check pairing and disagreement, the BlockCypher refusal case, testnet, the status snapshot, and the 0.3 pool unchanged).
+- Sizes: `dist/index.mjs` 108,273 bytes minified, 33,135 gzipped (0.3.0: 78,001 / 25,843); `dist/public.mjs` 63,094 / 18,781 (0.3.0: 32,916 / 11,395).
+- Two existing tests changed on purpose: `dist.test.ts` expects 0.4.0 and the new classes in `./public`; `esplora.test.ts` "no hardcoded third-party URL" also allows exactly the SoChain and Dogechain API roots, only in `sochain.ts` and `dogechain.ts`.
+
 ## 0.3.0
 
 New, backward compatible (one new error code, one new optional field, one new subpath).
